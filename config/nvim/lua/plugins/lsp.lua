@@ -93,6 +93,23 @@ local servers = {
     },
   },
 
+  -- Python types and navigation
+  basedpyright = {
+    settings = {
+      basedpyright = {
+        -- Import sorting is done by ruff
+        disableOrganizeImports = true,
+        analysis = { typeCheckingMode = 'standard' },
+      },
+    },
+  },
+
+  -- Python linting and quick fixes
+  ruff = {
+    -- Leave K to basedpyright
+    on_attach = function(client) client.server_capabilities.hoverProvider = false end,
+  },
+
   -- Obsidian links, backlinks and note completion
   markdown_oxide = {
     -- Vaults can be nested, so prefer the one nvim was opened in or is already using

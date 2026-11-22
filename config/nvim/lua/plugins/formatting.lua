@@ -20,6 +20,7 @@ require('conform').setup {
     typescript = { 'biome', 'prettier', stop_after_first = true },
     javascriptreact = { 'biome', 'prettier', stop_after_first = true },
     typescriptreact = { 'biome', 'prettier', stop_after_first = true },
+    python = { 'ruff_organize_imports', 'ruff_format' },
     nix = { 'alejandra' },
     dart = { 'dart_format' },
   },
