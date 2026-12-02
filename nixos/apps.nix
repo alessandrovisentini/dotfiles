@@ -49,24 +49,21 @@ in {
   users.users.${settings.username}.packages = with pkgs; [
     alacritty
 
-    brave-origin
-
     baobab # disk analyzer
     gnome-calculator
     gnome-calendar
     gnome-text-editor
     gnome-font-viewer
     file-roller # archives, also used by thunar-archive-plugin
-    deja-dup
+    deja-dup # backups
     newsflash
 
     pdftk
     pdfarranger
-    papers # PDF reader
+    papers
     simple-scan
     libreoffice
     calibre
-    scribus
 
     geary # Emails
     protonmail-bridge
@@ -75,6 +72,7 @@ in {
 
     imv
     mpv
+
     gimp
     inkscape-with-extensions
 

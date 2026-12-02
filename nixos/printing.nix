@@ -9,7 +9,7 @@
   services.printing.drivers = [pkgs.hplipWithPlugin];
   programs.system-config-printer.enable = true;
 
-  # Scanning (simple-scan), hplip provides the HP backend
+  # Scanning
   hardware.sane = {
     enable = true;
     extraBackends = [pkgs.hplipWithPlugin];
