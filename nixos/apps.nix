@@ -7,6 +7,26 @@
   unstable = import (fetchTarball "https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz") {
     config.allowUnfree = true;
   };
+
+  # Temporary: nixos-unstable's discord 1.0.171 can't find its modules. Same fix as nixpkgs
+  # commit 6199c76f81d2; switch to plain unstable.discord once the channel includes it.
+  discord-fixed = unstable.discord.override {
+    unwrappedDiscord = unstable.discord.unwrappedDiscord.overrideAttrs (old: {
+      nativeBuildInputs = old.nativeBuildInputs ++ [unstable.jq];
+      postInstall =
+        old.postInstall
+        + ''
+          jq --arg root "$out/opt/Discord/modules" '. + {disableUpdater: true, localModulesRoot: $root}' \
+            "$out/opt/Discord/resources/build_info.json" > build_info.json
+          install -m444 build_info.json "$out/opt/Discord/resources/build_info.json"
+
+          # Camera effects go black: the voice module opens its model files "rb+",
+          # which fails in the read-only store. Make that mode "rb".
+          LC_ALL=C sed -i 's/wb+\x00rb+\x00/wb+\x00rb\x00\x00/' \
+            "$out/opt/Discord/modules/discord_voice/discord_voice.node"
+        '';
+    });
+  };
 in {
   environment.systemPackages = with pkgs; [
     # CLI utilities
@@ -46,8 +66,11 @@ in {
   programs.nix-ld.enable = true; # run normal linux binaries
   services.fwupd.enable = true;
 
+  programs.gnupg.agent.enable = true;
+
   users.users.${settings.username}.packages = with pkgs; [
     alacritty
+    brave-origin
 
     baobab # disk analyzer
     gnome-calculator
@@ -64,6 +87,7 @@ in {
     simple-scan
     libreoffice
     calibre
+    xorriso
 
     geary # Emails
     protonmail-bridge
@@ -83,7 +107,7 @@ in {
     lutris
 
     telegram-desktop
-    discord
+    discord-fixed
     obsidian
     unstable.claude-code
   ];
