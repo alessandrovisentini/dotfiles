@@ -104,7 +104,6 @@ in {
     yt-dlp
 
     nethack
-    lutris
 
     telegram-desktop
     discord-fixed
