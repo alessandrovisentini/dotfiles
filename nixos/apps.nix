@@ -70,7 +70,6 @@ in {
 
   users.users.${settings.username}.packages = with pkgs; [
     alacritty
-    brave-origin
 
     baobab # disk analyzer
     gnome-calculator

@@ -28,5 +28,8 @@
     # Routing + effects
     easyeffects
     qpwgraph
+
+    # Music player
+    termusic
   ];
 }
