@@ -70,6 +70,7 @@ in {
 
   users.users.${settings.username}.packages = with pkgs; [
     alacritty
+    brave-origin
 
     baobab # disk analyzer
     gnome-calculator
@@ -121,7 +122,6 @@ in {
   programs.neovim = {
     enable = true;
     defaultEditor = true;
-    package = unstable.neovim-unwrapped;
   };
 
   programs.tcpdump.enable = true;
