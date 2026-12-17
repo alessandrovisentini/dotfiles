@@ -56,10 +56,25 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
 ---@type table<string, vim.lsp.Config>
 local servers = {
+  -- TypeScript up to 6, through its tsserver
   ts_ls = {
     init_options = {
       preferences = {
         importModuleSpecifierPreference = 'relative',
+      },
+    },
+  },
+
+  -- TypeScript 7 and later has no tsserver: the project's own tsc is the server
+  tsgo = {
+    cmd = function(dispatchers, config)
+      return vim.lsp.rpc.start({ vim.fs.joinpath(config.root_dir, 'node_modules/.bin/tsc'), '--lsp', '--stdio' }, dispatchers)
+    end,
+    settings = {
+      typescript = {
+        preferences = {
+          importModuleSpecifierPreference = 'relative',
+        },
       },
     },
   },
@@ -143,8 +158,29 @@ vim.pack.add {
 
 require('mason').setup {}
 
-local ensure_installed = vim.list_extend(vim.tbl_keys(servers), tools)
+-- tsgo runs the project's own TypeScript, so Mason doesn't install it
+local ensure_installed = vim.list_extend(vim.tbl_filter(function(name) return name ~= 'tsgo' end, vim.tbl_keys(servers)), tools)
 require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+
+--- Returns the major version of the TypeScript installed in a project folder, or 0 without one.
+local function typescript_major(root)
+  local file = io.open(vim.fs.joinpath(root, 'node_modules/typescript/package.json'))
+  if not file then return 0 end
+  local ok, package = pcall(vim.json.decode, file:read '*a')
+  file:close()
+  return ok and tonumber(tostring(package.version):match '^(%d+)') or 0
+end
+
+-- Each project gets the TypeScript server that works with the TypeScript it installs. The project's folder is
+-- found as nvim-lspconfig finds it.
+for name, wanted in pairs { ts_ls = function(major) return major < 7 end, tsgo = function(major) return major >= 7 end } do
+  local root_dir = vim.lsp.config[name].root_dir
+  servers[name].root_dir = function(bufnr, on_dir)
+    root_dir(bufnr, function(root)
+      if wanted(typescript_major(root)) then on_dir(root) end
+    end)
+  end
+end
 
 for name, server in pairs(servers) do
   vim.lsp.config(name, server)
