@@ -10,13 +10,9 @@ local function toggle_spell()
 end
 vim.keymap.set('n', '<leader>St', toggle_spell, { desc = '[S]pelling: [T]oggle check' })
 vim.keymap.set('n', '<leader>Sl', function()
-  if vim.o.spelllang == 'en_us' then
-    vim.o.spelllang = 'it'
-  else
-    vim.o.spelllang = 'en_us'
-  end
-  vim.notify('Spell language: ' .. vim.o.spelllang)
-end, { desc = '[S]pelling: switch [L]anguage (en/it)' })
+  vim.bo.spelllang = vim.bo.spelllang == 'en_us' and 'it' or 'en_us'
+  vim.notify('Spell language: ' .. vim.bo.spelllang)
+end, { desc = '[S]pelling: switch [L]anguage for this file (en/it)' })
 vim.keymap.set('n', '<leader>Sn', ']s', { desc = '[S]pelling: [N]ext misspelled word' })
 vim.keymap.set('n', '<leader>Sp', '[s', { desc = '[S]pelling: [P]revious misspelled word' })
 vim.keymap.set('n', '<leader>Sa', 'zg', { desc = '[S]pelling: [A]dd word to dictionary' })

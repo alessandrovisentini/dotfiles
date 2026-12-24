@@ -32,10 +32,12 @@ vim.o.spell = true
 vim.o.spelllang = 'en_us'
 vim.o.spelloptions = 'camel'
 
+-- Words added with zg go in a separate list per language, following the file's language
 local function set_spellfile()
   local dir = vim.fn.stdpath 'config' .. '/spell'
   vim.fn.mkdir(dir, 'p')
-  vim.o.spellfile = dir .. '/' .. vim.o.spelllang:match '^%a+' .. '.utf-8.add'
+  local file = dir .. '/' .. vim.o.spelllang:match '^%a+' .. '.utf-8.add'
+  vim.api.nvim_set_option_value('spellfile', file, { scope = vim.v.option_type == 'local' and 'local' or nil })
 end
 set_spellfile()
 vim.api.nvim_create_autocmd('OptionSet', { pattern = 'spelllang', callback = set_spellfile })
