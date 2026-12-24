@@ -1,0 +1,12 @@
+.DS_Store
+
+# nixos-rebuild build stuff
+result
+
+secrets/
+*.key
+*.pem
+*.crt
+*.enc
+*.gpg
+*.asc
